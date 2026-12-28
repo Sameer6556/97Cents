@@ -1,4 +1,4 @@
-"""Coupon ROI & Targeting Engine: overview page."""
+"""97 Cents: overview page."""
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -26,11 +26,17 @@ per_booklet_top30 = hold30["uplift model"] / 300  # 30% of 1,000 households get 
 per_booklet_all = policy["holdout_profit_per_1000_all"]["uplift model"] / 1000
 power = causal["power"]
 
-st.title("Coupon ROI & Targeting Engine")
+st.title("97 Cents")
 st.markdown(
     "A grocery retailer mails personalised coupon booklets to about 1,100 households at a time. "
     "**Did they work, who is about to drift away, and who should get the next one?** "
     "Built on a year of real transactions from 2,469 households."
+)
+st.markdown(
+    ui.text(
+        f"The name is the first answer. Recipients spent ${pooled['naive_post']['est']:.0f} a week more than other "
+        f"households, but against look-alikes the best estimate is {100 * pooled['did_matched']['est']:.0f} cents."
+    )
 )
 
 c1, c2, c3, c4 = st.columns(4)
@@ -62,7 +68,7 @@ left, right = st.columns([1.15, 1])
 with left:
     st.subheader("What I found")
     st.markdown(
-        f"""
+        ui.text(f"""
 1. **Most of the apparent lift is targeting bias.** Before any booklet arrived, recipients already spent
    {min(ratios):.1f}x to {max(ratios):.1f}x more per week than non-recipients. Matching each recipient to a look-alike
    and comparing *changes* in spend shrinks the effect from ${pooled["naive_post"]["est"]:.0f}/week to
@@ -79,7 +85,7 @@ with left:
    Promising, but the interval on that gain still touches zero.
 4. **Next step:** mail the next wave by uplift with a randomised holdout. Even with CUPED, detecting an effect this
    small needs about {power["n_per_arm_cuped"]:,.0f} households per arm, so pool holdouts across several waves.
-"""
+""")
     )
 with right:
     waves = causal["waves"]

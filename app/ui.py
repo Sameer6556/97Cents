@@ -62,7 +62,7 @@ pio.templates.default = "coupon"
 
 
 def page(title: str, icon: str = "🎯") -> None:
-    st.set_page_config(page_title=f"{title} | Coupon ROI", page_icon=icon, layout="wide")
+    st.set_page_config(page_title=f"{title} | 97 Cents", page_icon=icon, layout="wide")
     st.markdown(
         """<style>
         .block-container {padding-top: 2.2rem; max-width: 1200px;}
@@ -100,6 +100,11 @@ def money(x: float, decimals: int = 0) -> str:
     if x >= 1e4:
         return f"{sign}${x / 1e3:.1f}K"
     return f"{sign}${x:,.{decimals}f}"
+
+
+def text(s: str) -> str:
+    """Text with money amounts, ready for Streamlit: it would read the part between two dollar signs as maths."""
+    return s.replace("$", r"\$")
 
 
 def bundle_ready() -> bool:

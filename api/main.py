@@ -200,7 +200,7 @@ def score_frame(X: pd.DataFrame, business: Business) -> list[ScoreResponse]:
 
 
 app = FastAPI(
-    title="Coupon ROI & Targeting API",
+    title="97 Cents API",
     version="1.0.0",
     description="Lapse risk, booklet uplift and a mail/skip decision per household. Money figures are simulated.",
 )
