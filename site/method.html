@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method: 97 Cents</title>
+<meta name="description" content="How the coupon booklets were judged, what was checked, and what the results can't tell you.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Method: 97 Cents">
+<meta property="og:description" content="How the coupon booklets were judged, what was checked, and what the results can't tell you.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap bar">
+  <a class="brand" href="./">97 Cents</a>
+  <nav aria-label="Pages"><a href="who.html">Who to mail</a><a href="method.html" aria-current="page">Method</a><a href="https://github.com/Sameer6556/97Cents">Code</a></nav>
+</header>
+
+<main class="wrap">
+  <div class="text">
+    <div class="intro">
+      <h1>Method</h1>
+      <p class="lede">One year of shopping by 2,469 households, 1.47 million purchases, and four waves of coupon booklets.</p>
+    </div>
+
+    <h2>Did the booklets work?</h2>
+    <p>The store picked who got a booklet from what people had bought before, so recipients were already its bigger spenders. Comparing them with everyone else mostly measures that choice.</p>
+    <p>So recipients were matched to shoppers who looked alike beforehand and got no booklet: similar spending, trips, trend, coupon habits and other campaigns. Then the change in weekly spending was compared. That gave 1,409 pairs, and a best estimate of $0.97 a week, or 2.4%. The 95% range runs from −$0.85 to +$2.79.</p>
+
+    <h2>What was checked</h2>
+    <ul>
+      <li>Before the booklets, the two groups moved together.</li>
+      <li>A fake start date, where nothing happened, gave +$0.28 a week, close to zero.</li>
+      <li>Seven other ways of doing the comparison gave between +$0.53 and +$1.92 a week.</li>
+    </ul>
+
+    <h2>Who is about to stop coming?</h2>
+    <p>A model scores regular shoppers on the chance that they shop in two or fewer of the next eight weeks. It was tested on later weeks it hadn't seen, with a ROC AUC of 0.83. The riskiest 10% it picked included 36% of the shoppers who went quiet. A simple logistic regression did about as well.</p>
+
+    <h2>Who should get the next one?</h2>
+    <p>A second model estimates how much a booklet would change each household's spending. On two waves it hadn't seen, its top 30% made $5.11 per booklet, while mailing everyone lost $0.76. Both use simulated margins, and the gain isn't certain yet.</p>
+
+    <h2>What this can't tell you</h2>
+    <ul>
+      <li>Matching only covers what the data shows. A test that leaves people out at random is still the real answer, and with an effect this small it needs about 8,300 households on each side.</li>
+      <li>The heaviest shoppers have no look-alikes, so they're left out.</li>
+      <li>The data has no margins or costs. Every profit figure assumes a 28% margin and $1.50 per booklet, unless you change them.</li>
+    </ul>
+
+    <h2>The data</h2>
+    <p>The Complete Journey 2.0, a public dataset of grocery shopping in 2017 from 84.51°. The code, tests and full write-up are on <a href="https://github.com/Sameer6556/97Cents">GitHub</a>. You can also look up single households and query the tables in the <a href="https://97cents.streamlit.app/">data app</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <p>Margins and booklet costs are simulated. They aren't in the data.</p>
+</footer>
+</body>
+</html>

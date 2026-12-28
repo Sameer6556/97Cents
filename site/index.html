@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>97 Cents: did the coupons work?</title>
+<meta name="description" content="A grocery store's coupon booklets seemed to add $29 a week. Next to similar shoppers, the best estimate is 97 cents.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="97 Cents: did the coupons work?">
+<meta property="og:description" content="A grocery store's coupon booklets seemed to add $29 a week. Next to similar shoppers, the best estimate is 97 cents.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header class="wrap bar">
+  <a class="brand" href="./">97 Cents</a>
+  <nav aria-label="Pages"><a href="who.html">Who to mail</a><a href="method.html">Method</a><a href="https://github.com/Sameer6556/97Cents">Code</a></nav>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Did the coupons work?</h1>
+    <p class="lede">A grocery store mailed coupon booklets to some of its shoppers. They spent $29 a week more than everyone else. Next to similar shoppers, the best estimate is 97 cents.</p>
+  </div>
+  <div class="board" id="board"></div>
+  <noscript><p>The charts need JavaScript. <a href="method.html">The method page</a> has the results in words.</p></noscript>
+</main>
+
+<dialog id="open" aria-labelledby="open-title">
+  <div class="sheet">
+    <div class="sheet-top">
+      <h2 id="open-title"></h2>
+      <button type="button" class="close" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="chart" id="open-chart"></div>
+    <p id="open-text"></p>
+    <details><summary>Show the numbers</summary><div class="scroll" id="open-table"></div></details>
+  </div>
+</dialog>
+
+<footer class="wrap foot">
+  <p>Margins and booklet costs are simulated. They aren't in the data.</p>
+</footer>
+</body>
+</html>

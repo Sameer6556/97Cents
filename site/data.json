@@ -1,0 +1,244 @@
+{
+ "gap": {
+  "all": {
+   "est": 28.97,
+   "lo": 26.55,
+   "hi": 31.38
+  },
+  "alike": {
+   "est": 0.97,
+   "lo": -0.85,
+   "hi": 2.79
+  },
+  "pairs": 1409,
+  "waves": [
+   {
+    "wave": 1,
+    "all": 15.48,
+    "est": 3.68,
+    "lo": -0.78,
+    "hi": 8.15
+   },
+   {
+    "wave": 2,
+    "all": 28.96,
+    "est": -0.61,
+    "lo": -3.83,
+    "hi": 2.61
+   },
+   {
+    "wave": 3,
+    "all": 32.83,
+    "est": 3.53,
+    "lo": -0.1,
+    "hi": 7.16
+   },
+   {
+    "wave": 4,
+    "all": 32.38,
+    "est": -1.83,
+    "lo": -5.25,
+    "hi": 1.59
+   }
+  ]
+ },
+ "before": [
+  {
+   "wave": 1,
+   "recipients": 52.74,
+   "others": 37.83
+  },
+  {
+   "wave": 2,
+   "recipients": 52.68,
+   "others": 21.93
+  },
+  {
+   "wave": 3,
+   "recipients": 53.26,
+   "others": 20.79
+  },
+  {
+   "wave": 4,
+   "recipients": 51.28,
+   "others": 20.64
+  }
+ ],
+ "weeks": [
+  {
+   "week": -6,
+   "est": -0.96,
+   "lo": -5.4,
+   "hi": 3.47
+  },
+  {
+   "week": -5,
+   "est": 2.14,
+   "lo": -1.07,
+   "hi": 5.36
+  },
+  {
+   "week": -4,
+   "est": -2.29,
+   "lo": -5.56,
+   "hi": 0.98
+  },
+  {
+   "week": -3,
+   "est": -1.27,
+   "lo": -4.26,
+   "hi": 1.72
+  },
+  {
+   "week": -2,
+   "est": 1.58,
+   "lo": -1.51,
+   "hi": 4.66
+  },
+  {
+   "week": -1,
+   "est": 0.36,
+   "lo": -2.66,
+   "hi": 3.38
+  },
+  {
+   "week": 0,
+   "est": -0.62,
+   "lo": -4.48,
+   "hi": 3.24
+  },
+  {
+   "week": 1,
+   "est": 0.81,
+   "lo": -2.45,
+   "hi": 4.08
+  },
+  {
+   "week": 2,
+   "est": -0.67,
+   "lo": -4.33,
+   "hi": 3.0
+  },
+  {
+   "week": 3,
+   "est": 5.25,
+   "lo": 1.63,
+   "hi": 8.86
+  },
+  {
+   "week": 4,
+   "est": 1.7,
+   "lo": -2.09,
+   "hi": 5.49
+  },
+  {
+   "week": 5,
+   "est": 1.17,
+   "lo": -2.57,
+   "hi": 4.91
+  },
+  {
+   "week": 6,
+   "est": -1.06,
+   "lo": -4.41,
+   "hi": 2.29
+  },
+  {
+   "week": 7,
+   "est": -0.86,
+   "lo": -9.12,
+   "hi": 7.39
+  }
+ ],
+ "used": 0.1656,
+ "choices": [
+  {
+   "name": "main: matched DiD",
+   "est": 0.97,
+   "lo": -0.85,
+   "hi": 2.79
+  },
+  {
+   "name": "+ regression adjustment (doubly robust)",
+   "est": 0.98,
+   "lo": -0.75,
+   "hi": 2.71
+  },
+  {
+   "name": "looser caliper (0.2 SD)",
+   "est": 0.96,
+   "lo": -0.74,
+   "hi": 2.66
+  },
+  {
+   "name": "matching with replacement",
+   "est": 0.97,
+   "lo": -1.35,
+   "hi": 3.3
+  },
+  {
+   "name": "no other campaigns during the wave",
+   "est": 1.73,
+   "lo": -0.18,
+   "hi": 3.64
+  },
+  {
+   "name": "propensity only (no exact matching)",
+   "est": 1.32,
+   "lo": -0.46,
+   "hi": 3.1
+  },
+  {
+   "name": "spend + trips only (fewer covariates)",
+   "est": 1.92,
+   "lo": 0.11,
+   "hi": 3.73
+  },
+  {
+   "name": "DR-DiD weighting, no matching (Sant'Anna-Zhao)",
+   "est": 0.53,
+   "lo": -3.8,
+   "hi": 4.85
+  },
+  {
+   "name": "placebo: fake start mid-baseline",
+   "est": 0.28,
+   "lo": -2.56,
+   "hi": 3.11
+  },
+  {
+   "name": "unmatched DiD (no matching)",
+   "est": 1.31,
+   "lo": 0.16,
+   "hi": 2.46
+  }
+ ],
+ "even": {
+  "est": 0.47,
+  "lo": -3.22,
+  "hi": 4.17,
+  "needed": 0.74,
+  "margin": 0.28,
+  "cost": 1.5
+ },
+ "few": 0.539,
+ "quiet": {
+  "found": 0.365,
+  "auc": 0.83
+ },
+ "who": {
+  "all": -0.76,
+  "top": 5.11,
+  "gain": [
+   -0.7,
+   6.84
+  ]
+ },
+ "test": 8308,
+ "model": {
+  "average": 0.9724971357599128,
+  "center": 2.0946051637503627,
+  "trust": 0.95,
+  "weeks": 7.25
+ }
+}
