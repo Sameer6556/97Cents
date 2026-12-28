@@ -45,8 +45,8 @@ api:
 	uvicorn api.main:app --reload
 
 docker:
-	docker build -t coupon-roi-api .
-	docker run --rm -p 8000:8000 coupon-roi-api
+	docker build -t 97cents-api .
+	docker run --rm -p 8000:8000 97cents-api
 
 mlflow:
 	mlflow ui --backend-store-uri sqlite:///mlflow.db

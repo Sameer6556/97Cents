@@ -1,7 +1,7 @@
 """Scoring API: lapse risk + expected response to a booklet + a mail/skip recommendation.
 
     uvicorn api.main:app --reload            (from the repo root)
-    docker build -t coupon-roi-api . && docker run -p 8000:8000 coupon-roi-api
+    docker build -t 97cents-api . && docker run -p 8000:8000 97cents-api
 
 Endpoints
     GET  /health                 liveness + which models are loaded

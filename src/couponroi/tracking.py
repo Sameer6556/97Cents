@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from . import config
 
 log = logging.getLogger(__name__)
-EXPERIMENT = "coupon-roi-targeting"
+EXPERIMENT = "97cents"
 
 
 @contextlib.contextmanager

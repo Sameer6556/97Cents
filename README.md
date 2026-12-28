@@ -8,10 +8,10 @@ should get the next booklet?** Built end to end on a year of real transactions f
 The name is the first answer. Recipients spent $29 a week more than other households, but against look-alikes the best
 estimate is 97 cents.
 
-[Live app](https://coupon-roi-targeting-ttxbgtmqvmgmuqn5mb9unq.streamlit.app/) · [Notebooks](notebooks/) · [Write-up](docs/write-up.md) ·
+[Live app](https://97cents.streamlit.app/) · [Notebooks](notebooks/) · [Write-up](docs/write-up.md) ·
 [One-page memo](docs/memo.md) · [Decision log](docs/decisions.md)
 
-![CI](https://github.com/Sameer6556/coupon-roi-targeting/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Sameer6556/97Cents/actions/workflows/ci.yml/badge.svg)
 
 ## The short version
 
@@ -125,8 +125,8 @@ shoppers to show no response (they buy anyway); the response sits with regulars 
 ## Run it
 
 ```bash
-git clone https://github.com/Sameer6556/coupon-roi-targeting.git
-cd coupon-roi-targeting
+git clone https://github.com/Sameer6556/97Cents.git
+cd 97Cents
 pip install -e ".[dev]"
 
 couponroi all                 # download data, build warehouse, run every step (~3 min)

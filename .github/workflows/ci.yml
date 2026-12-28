@@ -51,9 +51,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the API image (uses the committed model artifacts)
-        run: docker build -t coupon-roi-api .
+        run: docker build -t 97cents-api .
       - name: Smoke test
         run: |
-          docker run -d -p 8000:8000 --name api coupon-roi-api
+          docker run -d -p 8000:8000 --name api 97cents-api
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
           curl -sf localhost:8000/households/465
