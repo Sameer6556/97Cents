@@ -62,7 +62,7 @@ pio.templates.default = "coupon"
 
 
 def page(title: str, icon: str = "🎯") -> None:
-    st.set_page_config(page_title=f"{title} | Coupon ROI", page_icon=icon, layout="wide")
+    st.set_page_config(page_title=f"{title} | 97 Cents", page_icon=icon, layout="wide")
     st.markdown(
         """<style>
         .block-container {padding-top: 2.2rem; max-width: 1200px;}

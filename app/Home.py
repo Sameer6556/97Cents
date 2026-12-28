@@ -1,4 +1,4 @@
-"""Coupon ROI & Targeting Engine: overview page."""
+"""97 Cents: overview page."""
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -26,11 +26,17 @@ per_booklet_top30 = hold30["uplift model"] / 300  # 30% of 1,000 households get 
 per_booklet_all = policy["holdout_profit_per_1000_all"]["uplift model"] / 1000
 power = causal["power"]
 
-st.title("Coupon ROI & Targeting Engine")
+st.title("97 Cents")
 st.markdown(
     "A grocery retailer mails personalised coupon booklets to about 1,100 households at a time. "
     "**Did they work, who is about to drift away, and who should get the next one?** "
     "Built on a year of real transactions from 2,469 households."
+)
+st.markdown(
+    ui.text(
+        f"The name is the first answer. Recipients spent ${pooled['naive_post']['est']:.0f} a week more than other "
+        f"households, but against look-alikes the best estimate is {100 * pooled['did_matched']['est']:.0f} cents."
+    )
 )
 
 c1, c2, c3, c4 = st.columns(4)

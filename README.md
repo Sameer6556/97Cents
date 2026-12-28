@@ -1,7 +1,12 @@
-# Coupon ROI & Targeting Engine
+# 97 Cents
+
+Coupon ROI and targeting for a grocery retailer.
 
 **Did a grocery retailer's coupon booklets actually change what people spend, who is about to drift away, and who
 should get the next booklet?** Built end to end on a year of real transactions from 2,469 households.
+
+The name is the first answer. Recipients spent $29 a week more than other households, but against look-alikes the best
+estimate is 97 cents.
 
 [Live app](https://coupon-roi-targeting-ttxbgtmqvmgmuqn5mb9unq.streamlit.app/) · [Notebooks](notebooks/) · [Write-up](docs/write-up.md) ·
 [One-page memo](docs/memo.md) · [Decision log](docs/decisions.md)

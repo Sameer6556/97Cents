@@ -1,6 +1,6 @@
 # Coupon booklet recipients spent $29 a week more. The booklets caused about $1 of it.
 
-*A write-up of my Coupon ROI & Targeting Engine project. Code, notebooks and a live app are in the repo.*
+*A write-up of 97 Cents, my coupon ROI and targeting project. Code, notebooks and a live app are in the repo.*
 
 A grocery retailer sends personalised coupon booklets to about 1,100 of its loyalty-card households at a time. I had a
 year of their real transactions (2,469 households, 1.47 million line items, 27 campaigns) and three questions a CRM
