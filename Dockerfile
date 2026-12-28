@@ -1,6 +1,6 @@
 # Scoring API image. Build from the repo root after `couponroi all` has produced artifacts/.
-#   docker build -t coupon-roi-api .
-#   docker run -p 8000:8000 coupon-roi-api      ->  http://localhost:8000/docs
+#   docker build -t 97cents-api .
+#   docker run -p 8000:8000 97cents-api      ->  http://localhost:8000/docs
 FROM python:3.13-slim
 
 # LightGBM needs the OpenMP runtime
