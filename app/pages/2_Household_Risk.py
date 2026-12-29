@@ -28,6 +28,7 @@ c2.metric(
     f"{top_decile.lapse_prob.mean():.0%}",
     f"vs {reg.lapse_prob.mean():.0%} overall",
     delta_color="off",
+    delta_arrow="off",
 )
 c3.metric("Spend at stake in the top decile", ui.money(top_decile.spend_16w.sum()) + "/wk")
 
@@ -42,13 +43,12 @@ with left:
         )
     )
     fig.update_layout(
-        title="Distribution of lapse risk",
         height=330,
         bargap=0.08,
         xaxis={"title": "probability of going quiet", "tickformat": ".0%"},
         yaxis_title="households",
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(fig, "Distribution of lapse risk")
 with right:
     n = st.slider("Show the riskiest", 10, 200, 25, step=5)
     view = reg.sort_values("lapse_prob", ascending=False).head(n)[
@@ -63,6 +63,7 @@ with right:
             "expected_profit",
         ]
     ]
+    view = view.assign(lapse_prob=100 * view.lapse_prob)  # the bar column shows the number as it is
     st.dataframe(
         view,
         hide_index=True,
@@ -70,7 +71,9 @@ with right:
         height=330,
         column_config={
             "household_id": st.column_config.NumberColumn("household", format="%d"),
-            "lapse_prob": st.column_config.ProgressColumn("risk", format="%.0f%%", min_value=0, max_value=1),
+            "lapse_prob": st.column_config.ProgressColumn(
+                "risk", format="%.0f%%", min_value=0, max_value=100
+            ),
             "spend_16w": st.column_config.NumberColumn("$/wk (16w)", format="$%.0f"),
             "trips_4w": st.column_config.NumberColumn("trips (4w)", format="%d"),
             "recency_weeks": st.column_config.NumberColumn("weeks since trip", format="%d"),
@@ -119,14 +122,17 @@ else:
             hovertemplate="week %{x}: $%{y:.2f}, %{customdata} trips<extra></extra>",
         )
         fig.update_layout(
-            title=f"Household {hid}: weekly spend (shaded = campaign it received; blue = Type A booklet)",
             height=330,
             showlegend=False,
             xaxis_title="week",
             yaxis_title="$ ex fuel",
             bargap=0.15,
         )
-        st.plotly_chart(fig, width="stretch")
+        ui.chart(
+            fig,
+            f"Household {hid}: weekly spend",
+            "Shaded: weeks with a campaign. Blue shading is a Type A booklet.",
+        )
     with b:
         if bool(row.is_regular):
             st.metric(
@@ -134,15 +140,15 @@ else:
                 f"{row.lapse_prob:.0%}",
                 f"decile {int(row.risk_decile)} of 10",
                 delta_color="off",
+                delta_arrow="off",
             )
             drivers = json.loads(row.top_drivers) if isinstance(row.top_drivers, str) else []
             if drivers:
-                st.markdown("**Why** (TreeSHAP, red pushes risk up):")
                 d = pd.DataFrame(drivers)
                 fig = go.Figure(
                     go.Bar(
                         x=d.effect,
-                        y=d.feature,
+                        y=d.feature.map(lambda f: ui.wrap(f, 18)),
                         orientation="h",
                         marker_color=[ui.RED if v > 0 else ui.BLUE for v in d.effect],
                         customdata=d.value,
@@ -150,19 +156,26 @@ else:
                     )
                 )
                 fig.update_layout(
-                    height=200,
+                    height=230,
                     margin={"t": 10, "l": 10, "r": 10, "b": 10},
                     yaxis={"autorange": "reversed"},
-                    xaxis_title="log-odds contribution",
+                    xaxis_title="log-odds",
                 )
-                st.plotly_chart(fig, width="stretch")
+                ui.chart(fig, "Why", "Red pushes the risk up, blue pulls it down (TreeSHAP).")
         else:
-            st.metric("Risk of going quiet", "not scored", "not a regular shopper", delta_color="off")
+            st.metric(
+                "Risk of going quiet",
+                "not scored",
+                "not a regular shopper",
+                delta_color="off",
+                delta_arrow="off",
+            )
         st.metric(
             "Expected response to a booklet",
             f"{row.uplift:+.2f} $/wk",
             f"{'mail' if row.expected_profit > 0 else 'skip'} (simulated profit {ui.money(row.expected_profit, 2)})",
             delta_color="off",
+            delta_arrow="off",
         )
 
 ui.footer()

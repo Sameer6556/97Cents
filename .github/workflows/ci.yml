@@ -34,6 +34,7 @@ jobs:
           python - <<'EOF'
           from streamlit.testing.v1 import AppTest
           import glob
+          import json
           import re
           for page in ["app/Home.py", *sorted(glob.glob("app/pages/*.py"))]:
               at = AppTest.from_file(page, default_timeout=120)
@@ -42,7 +43,9 @@ jobs:
               texts = [e.value for e in [*at.markdown, *at.caption, *at.info]] + [m.delta for m in at.metric]
               maths = [t for t in texts if len(re.findall(r"(?<!\\)\$", t)) > 1]  # $...$ would show as a formula
               assert not maths, (page, maths)
-              print("ok", page)
+              charts = [json.loads(c.proto.spec)["layout"] for c in at.get("plotly_chart")]
+              assert not any(c.get("title") for c in charts), (page, "titles go through ui.chart, or they cover the legend")
+              print("ok", page, len(charts), "charts")
           EOF
 
   docker:

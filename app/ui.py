@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import html
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import duckdb
@@ -52,10 +54,9 @@ pio.templates["coupon"] = go.layout.Template(
             "ticks": "",
             "tickfont": {"color": INK_2},
         },
-        "margin": {"l": 10, "r": 10, "t": 50, "b": 10},
+        "margin": {"l": 10, "r": 10, "t": 24, "b": 10},
         "hoverlabel": {"bgcolor": "white", "font": {"color": INK}},
         "legend": {"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "font": {"color": INK_2}},
-        "title": {"x": 0, "xanchor": "left", "font": {"size": 16}},
     }
 )
 pio.templates.default = "coupon"
@@ -67,6 +68,11 @@ def page(title: str, icon: str = "🎯") -> None:
         """<style>
         .block-container {padding-top: 2.2rem; max-width: 1200px;}
         [data-testid="stMetricValue"] {font-size: 1.7rem;}
+        /* long notes wrap instead of ending in dots */
+        [data-testid="stMetric"] * {white-space: normal !important; overflow: visible; text-overflow: clip;}
+        [data-testid="stMetricDelta"] {height: auto; line-height: 1.35;}
+        .chart-title {margin: 0.6rem 0 0; font-weight: 600; font-size: 1.05rem; line-height: 1.35;}
+        .chart-note {margin: 0.15rem 0 0; color: #52514e; font-size: 0.875rem; line-height: 1.4;}
         .small-note {color: #52514e; font-size: 0.85rem;}
         </style>""",
         unsafe_allow_html=True,
@@ -105,6 +111,21 @@ def money(x: float, decimals: int = 0) -> str:
 def text(s: str) -> str:
     """Text with money amounts, ready for Streamlit: it would read the part between two dollar signs as maths."""
     return s.replace("$", r"\$")
+
+
+def chart(fig: go.Figure, title: str, note: str = "") -> None:
+    """A chart under its title. As page text the title wraps on a phone and can't run into the legend."""
+    lines = f'<p class="chart-title">{html.escape(title)}</p>'
+    if note:
+        lines += f'<p class="chart-note">{html.escape(note)}</p>'
+    lines = lines.replace("$", "&#36;")  # so Streamlit doesn't read two dollar signs as maths
+    st.markdown(lines, unsafe_allow_html=True)
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+
+def wrap(label: str, width: int = 26) -> str:
+    """A long axis label on two lines, so the chart keeps its width on a phone."""
+    return "<br>".join(textwrap.wrap(label, width))
 
 
 def bundle_ready() -> bool:

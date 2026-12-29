@@ -10,6 +10,20 @@ ui.page("Campaign Impact", "📈")
 ui.bundle_ready()
 r = ui.results("causal")
 pooled, waves = r["pooled"], r["waves"]
+LABELS = {
+    "pre_spend": "weekly spend",
+    "pre_trips": "trips per week",
+    "pre_active_share": "share of weeks shopping",
+    "pre_departments": "departments per week",
+    "pre_private_share": "store-brand share",
+    "pre_promo_share": "promo-item share",
+    "pre_coupon_use": "coupon use",
+    "pre_trend": "spend trend",
+    "prior_spend": "spend before baseline",
+    "prior_waves": "earlier booklets",
+    "co_exposure_pre": "other campaigns (baseline)",
+    "co_exposure_post": "other campaigns (during)",
+}
 
 st.title("Did the booklets work?")
 st.markdown(
@@ -34,13 +48,20 @@ else:
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Recipients", f"{n_t:,}")
-c2.metric("Matched to a look-alike", f"{n_pairs:,}", f"{n_pairs / n_t:.0%} of recipients", delta_color="off")
+c2.metric(
+    "Matched to a look-alike",
+    f"{n_pairs:,}",
+    f"{n_pairs / n_t:.0%} of recipients",
+    delta_color="off",
+    delta_arrow="off",
+)
 c3.metric("Naive gap", f"+${naive['est']:.2f}/wk")
 c4.metric(
     "Effect (matched DiD)",
     f"{did['est']:+.2f} $/wk",
     f"95% CI {did['lo']:+.2f} to {did['hi']:+.2f}",
     delta_color="off",
+    delta_arrow="off",
 )
 st.caption(
     f"Matched recipients spent ${base:.0f}/week at baseline, so the effect is {did['est'] / base:+.1%} of spend. "
@@ -80,13 +101,16 @@ with tab1:
     )
     fig.add_hline(y=0, line_color=ui.INK_2, line_width=1)
     fig.update_layout(
-        title="Weekly spend gap, recipient minus look-alike (all waves)",
         height=420,
         showlegend=False,
-        xaxis_title="weeks relative to the start of the wave (shaded = booklet in hand)",
+        xaxis_title="weeks from the start of the wave",
         yaxis_title="$ per week vs own baseline",
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(
+        fig,
+        "Weekly spend gap, recipient minus look-alike (all waves)",
+        "Darker background: weeks with the booklet in hand. Blue band: 95% interval.",
+    )
     st.markdown(
         "Before week 0 the two groups move together (flat line around zero), which is the check that "
         "parallel trends is believable. During the wave the gap is small and noisy."
@@ -96,6 +120,7 @@ with tab2:
     wsel = waves if choice == "all waves" else [waves[int(choice.split()[-1]) - 1]]
     b = pd.concat([pd.DataFrame(w["balance"]).assign(wave=w["wave"]) for w in wsel])
     b = b.groupby("covariate", sort=False)[["before", "after"]].mean().reset_index()
+    b["covariate"] = b.covariate.map(lambda c: ui.wrap(LABELS.get(c, c)))
     fig = go.Figure()
     fig.add_vrect(x0=-0.1, x1=0.1, fillcolor="#f0efec", opacity=1, line_width=0, layer="below")
     fig.add_trace(
@@ -117,15 +142,19 @@ with tab2:
         )
     )
     fig.update_layout(
-        title="Standardised mean difference (|SMD| < 0.1 = balanced)",
         height=460,
         yaxis={"autorange": "reversed"},
         xaxis_title="SMD",
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(
+        fig,
+        "How alike the two groups are, before and after matching",
+        "Standardised mean difference (SMD). Inside the grey band, below 0.1, counts as balanced.",
+    )
 
 with tab3:
     rob = pd.DataFrame(r["robustness"])
+    rob["label"] = rob.spec.map(ui.wrap)
     fig = go.Figure()
     for _, row in rob.iterrows():
         check = row.spec.startswith(("placebo", "unmatched"))
@@ -133,7 +162,7 @@ with tab3:
         fig.add_trace(
             go.Scatter(
                 x=[row.lo, row.hi],
-                y=[row.spec, row.spec],
+                y=[row.label, row.label],
                 mode="lines",
                 line={"color": color, "width": 3},
                 hoverinfo="skip",
@@ -143,7 +172,7 @@ with tab3:
         fig.add_trace(
             go.Scatter(
                 x=[row.est],
-                y=[row.spec],
+                y=[row.label],
                 mode="markers",
                 marker={"color": color, "size": 11, "line": {"color": "white", "width": 2}},
                 showlegend=False,
@@ -152,12 +181,15 @@ with tab3:
         )
     fig.add_vline(x=0, line_color=ui.INK_2, line_width=1)
     fig.update_layout(
-        title="Same question, different reasonable choices (all waves, 95% CI)",
         height=480,
         yaxis={"autorange": "reversed"},
-        xaxis_title="effect on weekly spend, $",
+        xaxis_title="$ per week",
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(
+        fig,
+        "Same question, different reasonable choices",
+        "Effect on weekly spend in all waves, with 95% intervals.",
+    )
     alt = rob[~rob.spec.str.startswith(("main", "placebo", "unmatched"))]
     plc = rob[rob.spec.str.startswith("placebo")].iloc[0]
     st.markdown(
@@ -169,7 +201,7 @@ with tab3:
 with tab4:
     seg = pd.DataFrame(r["segments"])
     names = {"spend_tier": "spend tier", "booklet_seg": "booklet history", "coupon_seg": "coupon habit"}
-    seg["label"] = [f"{names[d]}: {s}" for d, s in zip(seg.dimension, seg.segment, strict=True)]
+    seg["label"] = [ui.wrap(f"{names[d]}: {s}") for d, s in zip(seg.dimension, seg.segment, strict=True)]
     fig = go.Figure()
     for _, row in seg.iterrows():
         fig.add_trace(
@@ -194,12 +226,15 @@ with tab4:
         )
     fig.add_vline(x=0, line_color=ui.INK_2, line_width=1)
     fig.update_layout(
-        title="Effect by segment (segments defined BEFORE the baseline window)",
         height=420,
         yaxis={"autorange": "reversed"},
-        xaxis_title="effect on weekly spend, $",
+        xaxis_title="$ per week",
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(
+        fig,
+        "Effect by segment",
+        "Effect on weekly spend, with 95% intervals. Households were sorted into segments before the baseline weeks.",
+    )
     with st.expander("The regression-to-the-mean trap (a mistake worth showing)"):
         trap = pd.DataFrame(r["segments_regression_to_mean_trap"])
         st.markdown(
@@ -223,6 +258,7 @@ with tab5:
         f"${roi['breakeven_lift_per_week']:.2f}/wk",
         f"{roi['breakeven_rel']:.1%} of spend",
         delta_color="off",
+        delta_arrow="off",
     )
     c2.metric(
         "Simulated profit per booklet",
@@ -231,6 +267,7 @@ with tab5:
             f"95% CI {ui.money(roi['simulated_profit_lo'], 2)} to {ui.money(roi['simulated_profit_hi'], 2)}"
         ),
         delta_color="off",
+        delta_arrow="off",
     )
     c3.metric("Chance a booklet paid off", f"{roi['prob_profitable']:.0%}")
     st.markdown(
@@ -250,12 +287,14 @@ with tab5:
         f"${mde:.2f}/wk",
         f"{mde / pw['baseline_weekly_spend']:.1%} of spend",
         delta_color="off",
+        delta_arrow="off",
     )
     m2.metric(
         "Effect we estimated",
         f"${pooled['did_matched']['est']:.2f}/wk",
         f"{pooled['rel_lift']:.1%} of spend",
         delta_color="off",
+        delta_arrow="off",
     )
     st.caption(
         f"CUPED cut the variance by {r['cuped']['variance_reduction_vs_post']:.0%} on the matched sample "

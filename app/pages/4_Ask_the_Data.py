@@ -50,7 +50,7 @@ def show(df, sql, summary=None):
         fig = (px.line if df[x].dtype.kind in "iufM" and len(df) > 12 else px.bar)(df, x=x, y=y)
         fig.update_traces(marker_color=ui.BLUE) if len(df) <= 12 else fig.update_traces(line_color=ui.BLUE)
         fig.update_layout(height=320, title=None)
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 
 if settings is None:

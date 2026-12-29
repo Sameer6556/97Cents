@@ -67,14 +67,22 @@ c1.metric(
     f"${cost / (weeks * margin):.2f}/wk",
     "extra spend needed per household",
     delta_color="off",
+    delta_arrow="off",
 )
-c2.metric("Best list size", f"{best_k:,}", f"{best_k / n:.0%} of active households", delta_color="off")
+c2.metric(
+    "Best list size",
+    f"{best_k:,}",
+    f"{best_k / n:.0%} of active households",
+    delta_color="off",
+    delta_arrow="off",
+)
 c3.metric("Profit at your budget, uplift ranking", ui.money(at_budget["uplift model"]))
 c4.metric(
     "Same budget, current rule",
     ui.money(at_budget["heaviest shoppers (current rule)"]),
     ui.money(at_budget["heaviest shoppers (current rule)"] - at_budget["uplift model"]) + " vs uplift",
     delta_color="off",
+    delta_arrow="off",
 )
 
 fig = go.Figure()
@@ -90,8 +98,15 @@ for name, (_, cum) in curves.items():
         )
     )
 fig.add_hline(y=0, line_color=ui.INK_2, line_width=1)
+# the label sits inside the plot, in the empty strip above the highest curve
+high, low = max(c.max() for _, c in curves.values()), min(c.min() for _, c in curves.values())
+room = 0.12 * max(high - low, 1)
 fig.add_vline(
-    x=budget, line_color=ui.MUTED, line_width=1, annotation_text="your budget", annotation_position="top"
+    x=budget,
+    line_color=ui.MUTED,
+    line_width=1,
+    annotation_text="your budget",
+    annotation_position="top right" if budget < n / 2 else "top left",
 )
 if best_k:
     fig.add_trace(
@@ -104,12 +119,11 @@ if best_k:
         )
     )
 fig.update_layout(
-    title="Cumulative expected profit by number of booklets sent (simulated)",
     height=460,
     xaxis_title="booklets sent, best-ranked household first",
-    yaxis_title="expected profit ($)",
+    yaxis={"title": "expected profit", "tickformat": "$,.0f", "range": [low - room / 3, high + room]},
 )
-st.plotly_chart(fig, width="stretch")
+ui.chart(fig, "Total expected profit by number of booklets sent (simulated)")
 
 st.caption(
     "Every ranking is scored with the same household-level estimates, so the uplift ranking wins here by construction. "

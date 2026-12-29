@@ -50,18 +50,21 @@ c2.metric(
     f"{pooled['did_matched']['est']:+.2f} $/wk",
     f"{pooled['rel_lift']:+.1%} (95% CI {pooled['rel_lift_lo']:+.1%} to {pooled['rel_lift_hi']:+.1%})",
     delta_color="off",
+    delta_arrow="off",
 )
 c3.metric(
     "Lapse model, out of time",
     f"AUC {lgbm['roc_auc']:.2f}",
     f"top 10% catches {lgbm['recall_at_k']:.0%} of lapsers",
     delta_color="off",
+    delta_arrow="off",
 )
 c4.metric(
     "Uplift model, top 30% realised",
     f"+${oot['top30_effect']:.2f}/wk",
     f"vs +${oot['all_effect']:.2f} average",
     delta_color="off",
+    delta_arrow="off",
 )
 
 left, right = st.columns([1.15, 1])
@@ -108,13 +111,12 @@ with right:
         hovertemplate="%{x}: $%{y:.2f}/wk<extra>matched DiD</extra>",
     )
     fig.update_layout(
-        title="Naive gap vs real effect ($ per household per week)",
         barmode="group",
         height=380,
         bargap=0.35,
         bargroupgap=0.08,
     )
-    st.plotly_chart(fig, width="stretch")
+    ui.chart(fig, "Naive gap vs real effect ($ per household per week)")
 
 st.subheader("How it's built")
 st.graphviz_chart(
