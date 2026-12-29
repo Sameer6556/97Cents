@@ -1,9 +1,10 @@
 // Small charts as SVG. Every one takes the width it gets.
 
-export const COLOURS = { main: '#1c7a43', other: '#b3ad9b', text: '#1d2a21', second: '#e07b00', third: '#2a6fdb' };
+export const COLOURS = { main: '#1f1f1f', fill: '#f8cb46', other: '#c3c8d2', loss: '#cf3d24', second: '#e07b00', third: '#2a6fdb' };
 
 export const money = (v, digits = 2) => `${v < 0 ? '\u2212' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 export const signed = (v) => (v > 0 ? '+' : '') + money(v);
+export const percent = (v) => `${Math.ceil(v * 100 - 0.5)}%`;    // 36.5% reads as 36%, like everywhere else in the project
 
 export function el(name, attributes = {}, text) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -16,33 +17,49 @@ export function frame(width, height, label) {
   return el('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label });
 }
 
-// a column with round corners at the top
-function column(x, y, w, h, colour, tip) {
-  const r = Math.min(4, w / 2, h / 2);
-  const path = el('path', { d: `M${x} ${y + h}v${r - h}a${r} ${r} 0 0 1 ${r} ${-r}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - r}z`, fill: colour });
-  path.dataset.tip = tip;
-  return path;
+// rows of { name, value }: the name above its bar, the number at its end; losses grow to the left
+export function bars(width, rows, { label }) {
+  const step = 78;
+  const room = 84;                                                    // for the numbers
+  const svg = frame(width, rows.length * step - 10, label);
+  const low = Math.min(0, ...rows.map((r) => r.value));
+  const high = Math.max(0, ...rows.map((r) => r.value));
+  const left = low < 0 ? room : 0;
+  const scale = (width - left - room) / (high - low);
+  const zero = left - low * scale;
+  rows.forEach((r, i) => {
+    const y = i * step;
+    const w = Math.max(3, Math.abs(r.value) * scale);
+    const loss = r.value < 0;
+    svg.append(
+      el('text', { x: 0, y: y + 14 }, r.name),
+      el('rect', { x: loss ? zero - w : zero, y: y + 24, width: w, height: 34, rx: 4, fill: loss ? COLOURS.loss : r.plain ? COLOURS.other : COLOURS.fill }),
+      el('text', { class: 'strong', x: loss ? zero - w - 8 : zero + w + 8, y: y + 46, 'text-anchor': loss ? 'end' : 'start' }, money(r.value)),
+    );
+  });
+  return svg;
 }
 
 // pairs of columns, one pair for every group
 export function pairs(width, groups, names, { label }) {
-  const height = 300;
+  const height = 290;
   const svg = frame(width, height, label);
   const bottom = height - 24;
   const high = Math.max(...groups.flatMap((g) => g.values));
   const slot = width / groups.length;
-  const thick = Math.min(34, slot * 0.36);
-  names.forEach((name, i) => {
-    svg.append(el('rect', { x: i * 134, y: 6, width: 11, height: 11, rx: 3, fill: [COLOURS.main, COLOURS.other][i] }), el('text', { x: i * 134 + 17, y: 16 }, name));
-  });
+  const thick = Math.min(40, slot * 0.38);
+  const fill = [COLOURS.fill, COLOURS.other];
+  names.forEach((name, i) => svg.append(el('rect', { x: i * 134, y: 5, width: 13, height: 13, rx: 3, fill: fill[i] }), el('text', { x: i * 134 + 19, y: 16 }, name)));
   svg.append(el('line', { class: 'zero', x1: 0, x2: width, y1: bottom + 0.5, y2: bottom + 0.5 }));
   groups.forEach((g, i) => {
     const middle = slot * (i + 0.5);
     g.values.forEach((v, k) => {
       const h = (v / high) * (bottom - 56);
-      const x = middle + (k ? 1 : -thick - 1);
-      svg.append(column(x, bottom - h, thick, h, [COLOURS.main, COLOURS.other][k], `${money(v)} a week\n${names[k]}, ${g.name.toLowerCase()}`));
-      svg.append(el('text', { class: 'strong', x: x + thick / 2, y: bottom - h - 6, 'text-anchor': 'middle' }, `$${Math.round(v)}`));
+      const x = middle + (k ? 1.5 : -thick - 1.5);
+      const r = 5;
+      const column = el('path', { d: `M${x} ${bottom}v${r - h}a${r} ${r} 0 0 1 ${r} ${-r}h${thick - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - r}z`, fill: fill[k] });
+      column.dataset.tip = `${money(v)} a week\n${names[k]}, ${g.name.toLowerCase()}`;
+      svg.append(column, el('text', { class: 'strong', x: x + thick / 2, y: bottom - h - 7, 'text-anchor': 'middle' }, `$${Math.round(v)}`));
     });
     svg.append(el('text', { x: middle, y: height - 5, 'text-anchor': 'middle' }, g.name));
   });
@@ -51,29 +68,29 @@ export function pairs(width, groups, names, { label }) {
 
 // a line with its range, before and after a moment
 export function weeks(width, points, { label }) {
-  const height = 320;
+  const height = 310;
   const svg = frame(width, height, label);
   const left = 44;
-  const bottom = height - 44;
+  const bottom = height - 40;
   const x = (w) => left + 6 + ((w - points[0].week) / (points.at(-1).week - points[0].week)) * (width - left - 12);
   const limit = 10;
-  const y = (v) => bottom / 2 - (v / limit) * (bottom / 2 - 4);
+  const y = (v) => bottom / 2 - (v / limit) * (bottom / 2 - 6);
   for (const v of [10, 5, 0, -5, -10]) {
-    svg.append(el('line', { class: v ? 'grid' : 'zero', x1: left, x2: width, y1: y(v), y2: y(v) }));
-    svg.append(el('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end' }, money(v, 0)));
+    svg.append(el('line', { class: v ? 'grid' : 'zero', x1: left, x2: width, y1: y(v), y2: y(v) }), el('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end' }, money(v, 0)));
   }
-  svg.append(el('line', { stroke: COLOURS.text, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', x1: x(-0.5), x2: x(-0.5), y1: 0, y2: bottom }));
   const up = points.map((p) => `${x(p.week)} ${y(p.hi)}`);
   const down = points.map((p) => `${x(p.week)} ${y(p.lo)}`).reverse();
-  svg.append(el('path', { d: `M${[...up, ...down].join('L')}z`, fill: COLOURS.main, opacity: 0.13 }));
-  svg.append(el('path', { d: `M${points.map((p) => `${x(p.week)} ${y(p.est)}`).join('L')}`, fill: 'none', stroke: COLOURS.main, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  svg.append(
+    el('path', { d: `M${[...up, ...down].join('L')}z`, fill: COLOURS.fill, opacity: 0.42 }),
+    el('line', { stroke: COLOURS.main, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', x1: x(-0.5), x2: x(-0.5), y1: 0, y2: bottom }),
+    el('path', { d: `M${points.map((p) => `${x(p.week)} ${y(p.est)}`).join('L')}`, fill: 'none', stroke: COLOURS.main, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }),
+  );
   for (const p of points) {
-    svg.append(el('circle', { cx: x(p.week), cy: y(p.est), r: 4.5, fill: COLOURS.main, stroke: '#fff', 'stroke-width': 2 }));
     const hit = el('rect', { x: x(p.week) - 14, y: 0, width: 28, height: bottom, fill: 'transparent' });
     hit.dataset.tip = `${signed(p.est)} a week\n95% range ${money(p.lo)} to ${money(p.hi)}\n${p.week < 0 ? `${-p.week} weeks before` : `Week ${p.week + 1} of the booklet`}`;
-    svg.append(hit);
+    svg.append(el('circle', { cx: x(p.week), cy: y(p.est), r: 4.5, fill: COLOURS.main, stroke: '#fff', 'stroke-width': 2 }), hit);
   }
-  svg.append(el('text', { x: x(-0.5) - 8, y: bottom + 19, 'text-anchor': 'end' }, 'before'), el('text', { x: x(-0.5) + 8, y: bottom + 19 }, 'booklet in hand'));
+  svg.append(el('text', { x: x(-0.5) - 8, y: bottom + 20, 'text-anchor': 'end' }, 'before'), el('text', { x: x(-0.5) + 8, y: bottom + 20 }, 'booklet in hand'));
   return svg;
 }
 
@@ -83,11 +100,11 @@ export function balance(width, { est, lo, hi }, { limit, label }) {
   const x = (v) => width / 2 + (v / limit) * (width / 2);
   const y = 84;
   svg.append(
-    el('rect', { x: 0, y: 30, width: width / 2 - 1, height: 108, rx: 6, fill: '#fbe9e5' }),
-    el('rect', { x: width / 2 + 1, y: 30, width: width / 2 - 1, height: 108, rx: 6, fill: '#e4f2e6' }),
+    el('rect', { x: 0, y: 30, width: width / 2 - 1, height: 108, rx: 8, fill: '#fde7e2' }),
+    el('rect', { x: width / 2 + 1, y: 30, width: width / 2 - 1, height: 108, rx: 8, fill: '#fff1c4' }),
     el('text', { x: 0, y: 18 }, 'Loss'), el('text', { x: width / 2, y: 18, 'text-anchor': 'middle' }, 'Break-even'), el('text', { x: width, y: 18, 'text-anchor': 'end' }, 'Profit'),
-    el('line', { x1: width / 2, x2: width / 2, y1: 26, y2: 142, stroke: COLOURS.text, 'stroke-width': 2 }),
-    el('line', { x1: x(lo), x2: x(hi), y1: y, y2: y, stroke: COLOURS.main, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.45 }),
+    el('line', { x1: width / 2, x2: width / 2, y1: 26, y2: 142, stroke: COLOURS.main, 'stroke-width': 2 }),
+    el('line', { x1: x(lo), x2: x(hi), y1: y, y2: y, stroke: COLOURS.main, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.35 }),
     el('circle', { cx: x(est), cy: y, r: 11, fill: COLOURS.main, stroke: '#fff', 'stroke-width': 3 }),
     el('text', { class: 'strong large', x: x(est) + 6, y: y - 22 }, money(est)),
     el('text', { x: x(lo), y: y + 32, 'text-anchor': 'middle' }, money(lo)), el('text', { x: x(hi), y: y + 32, 'text-anchor': 'middle' }, money(hi)),
@@ -95,24 +112,33 @@ export function balance(width, { est, lo, hi }, { limit, label }) {
   return svg;
 }
 
-// whole bars split in two, with the share written inside
+// whole bars split in two, with the share written on them
 export function shares(width, rows, { label }) {
-  const svg = frame(width, rows.length * 62 - 12, label);
+  const svg = frame(width, rows.length * 74 - 12, label);
   rows.forEach((r, i) => {
-    const y = i * 62;
-    const w = (width - 2) * r.share;
-    const text = `${Math.ceil(r.share * 100 - 0.5)}%`;
-    svg.append(el('text', { x: 0, y: y + 13 }, r.name));
-    const part = el('rect', { x: 0, y: y + 22, width: w, height: 28, rx: 5, fill: COLOURS.main });
-    part.dataset.tip = `${text}\n${r.name}`;
-    svg.append(part, el('rect', { x: w + 2, y: y + 22, width: width - w - 2, height: 28, rx: 5, fill: COLOURS.other, opacity: 0.38 }));
-    const inside = w > 48;
-    svg.append(el('text', { class: inside ? 'on' : 'strong', x: inside ? 10 : w + 12, y: y + 41 }, text));
+    const y = i * 74;
+    const w = width * r.share;
+    svg.append(
+      el('text', { x: 0, y: y + 14 }, r.name),
+      el('rect', { x: 0, y: y + 24, width, height: 38, rx: 8, fill: '#eceef3' }), el('rect', { x: 0, y: y + 24, width: w, height: 38, rx: 8, fill: COLOURS.fill }),
+      el('text', { class: 'strong', x: w > 52 ? 12 : w + 10, y: y + 48 }, percent(r.share)),
+    );
   });
   return svg;
 }
 
-// one tooltip for the page, for anything with data-tip
+// a hundred coupons, some of them used
+export function hundred(width, filled, { label }) {
+  const across = 20;
+  const gap = 5;
+  const w = (width - (across - 1) * gap) / across;
+  const h = w * 1.25;
+  const svg = frame(width, 5 * (h + gap) - gap, label);
+  for (let i = 0; i < 100; i++) svg.append(el('rect', { x: (i % across) * (w + gap), y: Math.floor(i / across) * (h + gap), width: w, height: h, rx: Math.min(4, w / 5), fill: i < filled ? COLOURS.fill : '#e3e7ee' }));
+  return svg;
+}
+
+// one tooltip for everything with data-tip
 export function tooltips(root) {
   const tip = document.createElement('div');
   tip.className = 'tip';
@@ -130,5 +156,4 @@ export function tooltips(root) {
   root.addEventListener('pointermove', move);
   root.addEventListener('pointerdown', move);
   root.addEventListener('pointerleave', () => { tip.hidden = true; });
-  return tip;
 }
