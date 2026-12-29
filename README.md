@@ -108,7 +108,8 @@ shoppers to show no response (they buy anyway); the response sits with regulars 
 * **SQL layer.** DuckDB star schema built from 18 SQL files: window functions, NTILE, cohort retention, a dense
   household-week panel, and a time zone fix for daylight saving that a data check caught.
 * **Data checks** on every build (row counts, spend reconciles to the cent, panel density, redemption windows).
-* **50 tests,** including the leakage test, SQL guardrails, the matching code and the API.
+* **50 tests,** including the leakage test, SQL guardrails, the matching code and the API, plus a few that keep the
+  website's numbers in step with the results.
 * **CI** (GitHub Actions) lints, tests, runs the **whole pipeline on synthetic data with a planted effect** (the
   matched DiD recovers it; the naive comparison doesn't), renders every app page and builds the Docker image.
 * **Reproducible reruns.** Same results and models every time, on 2 cores or 4. It took more than LightGBM's

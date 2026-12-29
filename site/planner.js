@@ -12,7 +12,7 @@ const RULES = [
   { name: "The model's order", colour: COLOURS.main, order: order(H.uplift), width: 3 },
   { name: 'Biggest spenders first', colour: COLOURS.second, order: order(H.spend), width: 2 },
   { name: 'Most likely to leave first', colour: COLOURS.third, order: order(H.risk), width: 2 },
-  { name: 'Everyone alike', colour: COLOURS.other, order: null, width: 2 },
+  { name: 'At random', colour: COLOURS.other, order: null, width: 2 },
 ];
 $('legend').append(...RULES.map((r) => {
   const li = document.createElement('li');
@@ -44,8 +44,13 @@ function work() {
   $('answer').textContent = best ? `${count(best)} of ${count(n)} households are worth a booklet.` : 'No household is worth a booklet at these numbers.';
   const result = (v) => (Math.round(v) < 0 ? `lose ${money(-v, 0)}` : `make ${money(v, 0)}`);
   $('compare').textContent = send
-    ? `Sending ${count(send)} in the model's order should ${result(model_)}. Sending them to the biggest spenders, as before, should ${result(spend)}.`
-    : 'Move the last slider to send some.';
+    ? `${count(send)} booklets sent in the model's order should ${result(model_)}. The same number sent to the biggest spenders should ${result(spend)}.`
+    : 'Move the first slider to send some.';
+  $('r-send').textContent = count(send);
+  $('r-gain').textContent = money(model_ + cost * send, 0);
+  $('r-cost').textContent = money(-cost * send, 0);
+  $('r-name').textContent = Math.round(model_) < 0 ? 'Loss' : 'Profit';
+  $('r-profit').textContent = money(Math.abs(model_), 0);
   const at = [...new Set([250, 500, 1000, 1500, 2000, n, best, send])].filter(Boolean).sort((a, b) => a - b);
   const t = document.createElement('table');
   const head = t.createTHead().insertRow();
@@ -105,7 +110,7 @@ function draw() {
   $('curves').replaceChildren(svg);
 }
 
-$('caution').textContent = `The chart uses the model's own estimates, so its order always looks best here. On two waves it had never seen, its top 30% made ${money(who.top)} per booklet and mailing everyone lost ${money(-who.all)}, with simulated margins. That gain isn't certain yet.`;
+$('caution').textContent = `The chart uses the model's own estimates, so its order always looks best here. On two mailings it had never seen, its top 30% made ${money(who.top)} per booklet and mailing everyone lost ${money(-who.all)}, with simulated margins. That gain isn't certain yet.`;
 $('controls').addEventListener('input', work);
 $('controls').addEventListener('submit', (e) => e.preventDefault());
 addEventListener('resize', draw);
